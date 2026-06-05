@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discord Max - Ultimate</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.js"></script>
+</head>
+<body>
+    <div class="discord-app">
+        <!-- Server Bar -->
+        <div class="server-bar">
+            <div class="server-icon home active" onclick="switchServer(this)">🏠</div>
+            {% for server in servers %}
+            <div class="server-icon" onclick="switchServer(this)">{{ server[0] }}</div>
+            {% endfor %}
+            <div class="server-icon create" onclick="createServer()">+</div>
+        </div>
+
+        <!-- Channel Sidebar -->
+        <div class="sidebar">
+            <div class="server-header">
+                <h2 id="server-name">Accueil</h2>
+            </div>
+            <div class="channels">
+                <h4>📢 TEXTUELS</h4>
+                {% for ch in channels %}
+                <div class="channel" onclick="joinChannel('{{ ch }}')"># {{ ch }}</div>
+                {% endfor %}
+            </div>
+            <div class="user-bar">
+                {% if user %}
+                <div class="current-user">
+                    <img src="{{ url_for('static', filename='uploads/' + user.avatar) if '.' in str(user.avatar) else '#' }}" 
+                         class="avatar" onerror="this.outerHTML=`<span class='emoji-avatar'>${'{{ user.avatar }}'}</span>`">
+                    <div>
+                        <span class="username">{{ session.username }}</span>
+                        <span class="status online">● En ligne</span>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Main Chat Area -->
+        <div class="main-area">
+            <div class="chat-header">
+                <h3 id="channel-name"># général</h3>
+                <input type="text" id="search" placeholder="Rechercher..." onkeyup="searchMessages()">
+            </div>
+            
+            <div class="chat-messages" id="chat-messages"></div>
+            
+            <div class="message-input-area">
+                <input type="text" id="message-input" placeholder="Message dans #général" onkeypress="if(event.key === 'Enter') sendMessage()">
+                <button onclick="sendMessage()">Envoyer</button>
+            </div>
+        </div>
+
+        <!-- Members Sidebar -->
+        <div class="members-sidebar">
+            <h4>Membres — {{ online|default(5) }}</h4>
+            <div id="members-list">
+                <!-- JS populated -->
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
